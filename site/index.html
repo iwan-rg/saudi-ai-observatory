@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saudi AI research observatory</title>
+<meta name="claude:search" content="A bilingual English and Arabic dashboard tracking AI research output in Saudi Arabia against the other GCC countries and international benchmarks. Viewers compare publication growth, citation impact, collaboration, industry links, topics, institutions, funders and top-venue papers. Line charts, comparison tables and bar rows on a steel-grey control-room layout; a research observatory or bibliometric scorecard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0d0f11,#eef1f3);--mute:light-dark(#4c565f,#a3adb6);
+--line:light-dark(#b9c1c8,#363d44);--alarm:#e8251a;--sa:light-dark(#257de0,#338ced);--gcc:light-dark(#f47230,#e76624);--intl:light-dark(#9aa3ab,#5f6870);--world:light-dark(#0d0f11,#eef1f3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+[dir=rtl] body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.08;margin:0}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3{font-family:"IBM Plex Sans Arabic",sans-serif;line-height:1.3}
+h1{font-size:clamp(30px,4.4vw,50px)}h2{font-size:clamp(24px,3vw,34px);margin-bottom:6px}h3{font-size:18px;margin-bottom:8px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+header{background:var(--ink);color:var(--bg)}
+header .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;min-height:56px;flex-wrap:wrap}
+header strong{font-family:"Inter Tight",sans-serif;font-size:17px}
+nav{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;font-size:14px}
+nav a{text-decoration:none;opacity:.85;padding:12px 0}nav a:hover{opacity:1;text-decoration:underline}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--sa);outline-offset:2px}
+#lang{background:transparent;color:var(--bg);border-color:currentColor}
+.hero{background:var(--panel)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(20px,4vw,48px);padding-block:clamp(28px,5vw,56px)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.big{font-family:"Inter Tight",sans-serif;font-size:clamp(64px,11vw,128px);font-weight:700;line-height:.95;letter-spacing:-.02em;color:var(--sa)}
+.big small{display:block;font:500 16px/1.4 Inter,sans-serif;color:var(--ink);letter-spacing:0;margin-top:10px}
+.strips{display:grid;gap:2px;margin-top:22px}
+.strip{display:flex;justify-content:space-between;gap:12px;align-items:baseline;background:var(--bg);padding:10px 14px}
+.strip b{font-family:"Inter Tight",sans-serif;font-size:22px;white-space:nowrap}
+.strip span{font-size:14px;color:var(--mute)}
+section{padding-block:clamp(36px,5vw,64px);border-top:1px solid var(--line)}
+.lede{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;direction:ltr}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;white-space:nowrap;display:none;z-index:5}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-inline-end:6px;border-radius:2px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:end;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:start}
+th{font-weight:600;font-size:13px;color:var(--mute);vertical-align:bottom;white-space:normal;min-width:84px}
+th button{all:unset;cursor:pointer}th button:focus-visible{outline:3px solid var(--sa)}
+tr.sa td{background:color-mix(in srgb,var(--sa) 14%,transparent);font-weight:600}
+tr.world td{color:var(--mute);font-style:italic}
+td .g{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(20px,3vw,40px)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:clamp(20px,3vw,36px)}
+.bars{display:grid;gap:6px;font-size:14px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.bar .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .v{font-variant-numeric:tabular-nums;color:var(--mute)}
+.bar .track{grid-column:1/-1;height:8px;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:4px;overflow:hidden}
+.bar .fill{height:100%;background:var(--sa);border-radius:0 4px 4px 0}
+[dir=rtl] .bar .fill{border-radius:4px 0 0 4px}
+.chip{font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);margin-inline-start:6px;color:var(--mute)}
+.chip.hi{border-color:var(--sa);color:var(--sa);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:2px;background:var(--line);border:2px solid var(--line);margin:16px 0}
+.kpi{background:var(--bg);padding:14px}
+.kpi b{display:block;font-family:"Inter Tight",sans-serif;font-size:28px}
+.kpi span{font-size:13px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.src{font-size:12px;color:var(--mute);margin-top:8px}
+.method{background:var(--panel)}
+.method dl{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:8px 20px;margin:0}
+.method dt{font-weight:600}.method dd{margin:0}
+@media(max-width:640px){.method dl{grid-template-columns:minmax(0,1fr)}.method dd{margin-bottom:10px}}
+.warn{border-inline-start:4px solid var(--alarm);padding:4px 14px;margin:14px 0}
+footer{padding:28px 0;font-size:13px;color:var(--mute)}
+#loading{padding:60px 0;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .3s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <strong data-t="brand">Saudi AI research observatory</strong>
+  <nav class="scroll" aria-label="Sections">
+    <a href="#growth" data-t="n_growth">Growth</a><a href="#compare" data-t="n_compare">Compare</a><a href="#fields" data-t="n_fields">AI across fields</a>
+    <a href="#topics" data-t="n_topics">Topics</a><a href="#alignment" data-t="n_align">Global alignment</a><a href="#impact" data-t="n_impact">Impact</a><a href="#ecosystem" data-t="n_eco">Ecosystem</a><a href="#integrity" data-t="n_integrity">Integrity</a><a href="#venues" data-t="n_venues">Venues</a>
+    <a href="#global" data-t="n_global">arXiv</a><a href="#method" data-t="n_method">Method</a>
+  </nav>
+  <button id="lang" type="button">العربية</button>
+</div></header>
+
+<div id="loading" class="wrap" data-t="loading">Loading data…</div>
+<main id="app" hidden>
+<div class="hero" id="growth"><div class="wrap">
+  <div>
+    <h1 id="headline"></h1>
+    <div class="big" id="bigN" style="margin-top:22px"></div>
+    <div class="strips" id="strips"></div>
+  </div>
+  <div>
+    <div class="row seg" id="metricSeg" role="group" aria-label="Metric"></div>
+    <div class="chart" id="growthChart"></div>
+    <div class="legend" id="growthLegend"></div>
+    <p class="src" data-t="src_growth">Source: OpenAlex. Core AI = papers whose primary topic is in the subfields Artificial Intelligence or Computer Vision & Pattern Recognition. 2026 is provisional.</p>
+  </div>
+</div></div>
+
+<section id="compare"><div class="wrap">
+  <h2 data-t="h_compare">How Saudi Arabia compares</h2>
+  <p class="lede" id="compareLede"></p>
+  <div class="scroll"><table id="cmp"></table></div>
+  <p class="src" data-t="src_compare">Source: OpenAlex. Counts are full counts: a paper with authors in two countries counts once for each. Click a column to sort.</p>
+</div></section>
+
+<section id="fields"><div class="wrap">
+  <div class="row"><label for="country" data-t="pick">Country</label><select id="country"></select></div>
+  <h2 data-t="h_fields">AI beyond computer science</h2>
+  <p class="lede" data-t="l_fields">Applied AI is a paper outside the core AI subfields whose title, abstract or keywords name an AI method (machine learning, deep learning, neural networks, LLMs and similar).</p>
+  <div class="grid2">
+    <div><h3 data-t="h_core_vs_applied">Core vs applied AI papers per year</h3><div class="chart" id="appliedChart"></div><div class="legend" id="appliedLegend"></div></div>
+    <div><h3 id="fieldsTitle"></h3><div class="bars" id="fieldBars"></div></div>
+  </div>
+  <p class="src" data-t="src_fields">Source: OpenAlex keyword search across titles, abstracts and keywords.</p>
+</div></section>
+
+<section id="topics"><div class="wrap">
+  <h2 data-t="h_topics">What the country specialises in</h2>
+  <p class="lede" data-t="l_topics">Top core-AI topics. The specialisation index compares a topic's share of the country's AI papers with its share worldwide: above 1 means the country focuses on it more than the world does.</p>
+  <div class="bars" id="topicBars" style="max-width:900px"></div>
+  <p class="src" data-t="src_topics">Source: OpenAlex topics. Topic names come from OpenAlex and are in English.</p>
+</div></section>
+
+<section id="alignment"><div class="wrap">
+  <h2 data-t="h_align">Alignment with global research trends</h2>
+  <p class="lede" id="alignLede"></p>
+  <div class="kpis" id="alignKpis"></div>
+  <div class="grid2">
+    <div><h3 data-t="h_sim">How closely the topic mix matches the world's</h3><p class="note" data-t="l_sim">Cosine similarity between the country's and the world's core-AI topic shares each year (1 = identical mix).</p><div class="chart" id="simChart"></div><div class="legend" id="simLegend"></div></div>
+    <div><h3 data-t="h_mom">Momentum: tilt toward globally growing topics</h3><p class="note" data-t="l_mom">Average global growth of the topics a country publishes in, weighted by its papers. World = 100.</p><div class="bars" id="momBars"></div></div>
+  </div>
+  <div style="margin-top:40px">
+    <h3 data-t="h_ovl" style="font-size:22px">Global competition or local needs?</h3>
+    <p class="note" data-t="l_ovl">Jaccard index of the country's top 20 topics against the top 20 of a reference: shared topics ÷ all topics in either list. 1 means the same list; low values mean the country works on its own agenda. A topic the country has on its own list may serve a local need, or may reflect other forces (see the paper-mill screen).</p>
+    <div class="row seg" id="ovlRef" role="group" aria-label="Reference"></div>
+    <div class="grid2">
+      <div><h3 data-t="h_ovlbars">Top-20 overlap, latest three years</h3><div class="legend" id="ovlLegend"></div><div class="bars" id="ovlBars" style="margin-top:10px"></div></div>
+      <div><h3 data-t="h_ovltrend">Weighted overlap of core-AI topic shares, by year</h3><p class="note" data-t="l_ovltrend">Weighted Jaccard: the sum of the smaller of each topic's two shares ÷ the sum of the larger.</p><div class="chart" id="ovlChart"></div><div class="legend" id="ovlChartLegend"></div></div>
+    </div>
+    <div class="row seg" id="ovlLvl" role="group" aria-label="Topic level" style="margin-top:24px"></div>
+    <div class="grid3">
+      <div><h3 id="ovlShared"></h3><div class="bars" id="ovlSharedList"></div></div>
+      <div><h3 id="ovlLocal"></h3><div class="bars" id="ovlLocalList"></div></div>
+      <div><h3 id="ovlMissing"></h3><div class="bars" id="ovlMissingList"></div></div>
+    </div>
+  </div>
+  <div style="margin-top:32px"><h3 id="quadTitle"></h3><p class="note" data-t="l_quad">Each dot is a topic. Right: growing worldwide. Up: the country specialises in it. Dot size: the country's papers. Hover a dot for details.</p><div class="chart" id="quadChart"></div></div>
+  <div style="margin-top:32px"><h3 id="risingTitle"></h3><div class="legend" id="risingLegend"></div><div class="bars" id="risingBars" style="max-width:900px;margin-top:10px"></div></div>
+  <p class="src" id="alignSrc"></p>
+</div></section>
+
+<section id="impact"><div class="wrap">
+  <h2 data-t="h_impact">Impact and where the papers are published</h2>
+  <p class="lede" data-t="l_impact">Citations are counted for papers published 2020–2022, so each has had at least three years to be cited. "Above the world median" compares each paper with papers of the same field and year.</p>
+  <div class="kpis" id="impKpis"></div>
+  <h3 data-t="h_cdist" style="margin-top:8px">How often papers are cited (papers from 2020–2022)</h3>
+  <div class="legend" id="cdistLegend"></div>
+  <div id="cdist" class="bars" style="margin-top:10px"></div>
+  <div class="grid2" style="margin-top:32px">
+    <div><h3 data-t="h_tvshare">Share of core-AI papers at top AI conferences</h3><p class="note" data-t="l_tvshare">NeurIPS, ICML, ICLR, AAAI, IJCAI, CVPR, ICCV, ACL, EMNLP, NAACL, KDD, WWW; 2015–2026.</p><div class="bars" id="tvBars"></div></div>
+    <div><h3 data-t="h_above">Papers cited above the world median for their field and year</h3><p class="note" data-t="l_above">Papers from 2020–2022.</p><div class="bars" id="aboveBars"></div></div>
+  </div>
+  <div class="grid3" style="margin-top:32px">
+    <div><h3 id="tvListTitle"></h3><div class="bars" id="tvList"></div></div>
+    <div><h3 id="srcTitle"></h3><div class="bars" id="srcList"></div></div>
+    <div><h3 id="pubTitle"></h3><div class="bars" id="pubList"></div></div>
+  </div>
+  <p class="src" data-t="src_impact">Source: OpenAlex citation counts and normalised citation percentiles; venues from each paper's primary location. Citation counts include self-citations.</p>
+</div></section>
+
+<section id="ecosystem"><div class="wrap">
+  <h2 data-t="h_eco">The research ecosystem</h2>
+  <div class="grid3" style="margin-top:18px">
+    <div><h3 data-t="h_inst">Leading institutions</h3><div class="bars" id="instBars"></div></div>
+    <div><h3 data-t="h_partners">Partner countries</h3><p class="note" data-t="l_partners">Share of the country's core-AI papers co-authored with each country.</p><div class="bars" id="partnerBars"></div></div>
+    <div><h3 data-t="h_funders">Funders acknowledged</h3><div class="bars" id="funderBars"></div></div>
+  </div>
+  <p class="src" id="ecoSrc"></p>
+</div></section>
+
+<section id="integrity"><div class="wrap">
+  <h2 data-t="h_integrity">Paper-mill screen</h2>
+  <p class="lede" data-t="l_integrity">Country-level warning signs, not verdicts on any paper or person. Each signal has innocent explanations; together they show where a closer look is worth it.</p>
+  <div class="kpis" id="intKpis"></div>
+  <div class="grid2">
+    <div><h3 data-t="h_flag_trend">Share of core-AI papers in venues with high AI retraction rates</h3><div class="chart" id="flagChart"></div><div class="legend" id="flagLegend"></div></div>
+    <div><h3 id="flagVenueTitle"></h3><div class="bars" id="flagVenues"></div></div>
+  </div>
+  <div class="grid2" style="margin-top:28px">
+    <div><h3 data-t="h_dep">Papers that count only through authors who also list an institution abroad</h3><div class="bars" id="depBars"></div></div>
+    <div><h3 data-t="h_fracshare">Fractional count as a share of full count</h3><p class="note" data-t="l_fracshare">Lower means the country's name sits on more papers whose authors are mostly elsewhere.</p><div class="bars" id="fracBars"></div></div>
+  </div>
+  <p class="src" id="intSrc"></p>
+</div></section>
+
+<section id="venues"><div class="wrap">
+  <h2 data-t="h_venues">Cross-check for the GCC: Semantic Scholar and Crossref</h2>
+  <p class="lede" data-t="l_venues">Each GCC core-AI paper is matched to Semantic Scholar to find its venue and citations, and to Crossref for funding records deposited by publishers.</p>
+  <div class="kpis" id="venueKpis"></div>
+  <div class="grid2">
+    <div><h3 data-t="h_topvenue_cmp">Papers at top AI venues</h3><div class="bars" id="venueCmp"></div></div>
+    <div><h3 id="venueListTitle"></h3><div class="bars" id="venueList"></div></div>
+  </div>
+  <div style="margin-top:28px"><h3 id="crTitle"></h3><div class="bars" id="crBars" style="max-width:900px"></div></div>
+  <p class="src" id="venueSrc"></p>
+</div></section>
+
+<section id="global"><div class="wrap">
+  <h2 data-t="h_global">The global wave: AI preprints on arXiv</h2>
+  <p class="lede" data-t="l_global">Yearly submissions in arXiv's main AI categories, and each country's share of core-AI papers that also appear on arXiv.</p>
+  <div class="grid2">
+    <div><div class="chart" id="arxivChart"></div><div class="legend" id="arxivLegend"></div></div>
+    <div><h3 data-t="h_arxiv_share">Core-AI papers also posted on arXiv</h3><div class="bars" id="arxivShare"></div></div>
+  </div>
+  <p class="src" data-t="src_global">Sources: arXiv API for category totals (cross-listed papers count in each category); OpenAlex for the share of each country's papers posted on arXiv.</p>
+</div></section>
+
+<section id="method" class="method"><div class="wrap">
+  <h2 data-t="h_method">Method and caveats</h2>
+  <p id="snap" class="note"></p>
+  <dl id="methodList"></dl>
+  <div class="warn" id="caveat"></div>
+</div></section>
+</main>
+<footer><div class="wrap" data-t="footer">Prototype. Data: OpenAlex (CC0), Semantic Scholar, Crossref, arXiv.</div></footer>
+
+<script>
+{
+const T={en:{},ar:{
+brand:"مرصد أبحاث الذكاء الاصطناعي في السعودية",n_growth:"النمو",n_compare:"المقارنة",n_fields:"الذكاء الاصطناعي في المجالات",n_topics:"الموضوعات",n_eco:"المنظومة",n_venues:"المؤتمرات",h_ovl:"منافسة عالمية أم تلبية لحاجات محلية؟",l_ovl:"مؤشر جاكارد بين أعلى 20 موضوعًا في الدولة وأعلى 20 في المرجع: الموضوعات المشتركة ÷ مجموع الموضوعات في القائمتين. ‏1 يعني قائمة واحدة، والقيم الدنيا تعني أن للدولة أجندتها الخاصة. والموضوع الذي تنفرد به الدولة قد يلبّي حاجة محلية، وقد تكون وراءه أسباب أخرى (انظر فحص مصانع الأوراق).",h_ovlbars:"تداخل أعلى 20 موضوعًا، آخر ثلاث سنوات",h_ovltrend:"التداخل الموزون لحصص موضوعات الذكاء الاصطناعي الأساسي، سنةً سنة",l_ovltrend:"جاكارد الموزون: مجموع الحصة الصغرى لكل موضوع ÷ مجموع الحصة الكبرى.",n_impact:"التأثير",h_impact:"التأثير وأين تُنشر الأوراق",l_impact:"تُعدّ الاستشهادات للأوراق المنشورة في 2020–2022، فلكلٍّ منها ثلاث سنوات على الأقل ليُستشهد بها. و«فوق الوسيط العالمي» يقارن كل ورقة بأوراق مجالها وسنتها.",h_cdist:"كم مرة يُستشهد بالأوراق (أوراق 2020–2022)",h_tvshare:"نسبة أوراق الذكاء الاصطناعي الأساسي في المؤتمرات الكبرى",l_tvshare:"NeurIPS وICML وICLR وAAAI وIJCAI وCVPR وICCV وACL وEMNLP وNAACL وKDD وWWW؛ 2015–2026.",h_above:"أوراق استشهاداتها فوق الوسيط العالمي لمجالها وسنتها",l_above:"أوراق 2020–2022.",src_impact:"المصدر: أعداد الاستشهادات ومئيناتها المعيارية في OpenAlex؛ ووعاء النشر من الموضع الرئيس لكل ورقة. تشمل الاستشهادات استشهاد المؤلفين بأنفسهم.",n_align:"التوافق العالمي",h_align:"التوافق مع اتجاهات البحث العالمية",h_sim:"مدى تطابق مزيج الموضوعات مع المزيج العالمي",l_sim:"تشابه جيب التمام بين حصص موضوعات الذكاء الاصطناعي الأساسي في الدولة وفي العالم لكل سنة (1 = مزيج مطابق).",h_mom:"الزخم: الميل نحو الموضوعات النامية عالميًا",l_mom:"متوسط النمو العالمي للموضوعات التي تنشر فيها الدولة، موزونًا بأوراقها. العالم = 100.",l_quad:"كل نقطة موضوع. إلى اليمين: نامٍ عالميًا. إلى الأعلى: تتخصص فيه الدولة. حجم النقطة: أوراق الدولة. مرّر المؤشر على نقطة للتفاصيل.",n_integrity:"النزاهة",h_integrity:"فحص مصانع الأوراق",l_integrity:"مؤشرات تحذيرية على مستوى الدولة، لا أحكام على ورقة أو شخص. لكل مؤشر تفسيرات بريئة، لكنها مجتمعةً تدل على مواضع تستحق نظرة أدق.",h_flag_trend:"نسبة أوراق الذكاء الاصطناعي الأساسي في أوعية نشر ذات معدل سحب مرتفع",h_dep:"أوراق تُحسب للدولة فقط عبر مؤلفين يذكرون مؤسسة في الخارج أيضًا",h_fracshare:"العدّ الجزئي نسبةً إلى العدّ الكامل",l_fracshare:"كلما انخفضت النسبة زادت الأوراق التي يحمل اسمَ الدولة فيها مؤلفون معظمهم في دول أخرى.",n_global:"arXiv",n_method:"المنهجية",loading:"جارٍ تحميل البيانات…",
+src_growth:"المصدر: OpenAlex. الذكاء الاصطناعي الأساسي = أوراق موضوعها الرئيس ضمن مجالَي الذكاء الاصطناعي أو الرؤية الحاسوبية والتعرف على الأنماط. بيانات 2026 أولية.",
+h_compare:"كيف تقارن السعودية بغيرها",src_compare:"المصدر: OpenAlex. العدّ كامل: الورقة المشتركة بين دولتين تُحسب لكلٍّ منهما. انقر عنوان العمود للترتيب.",
+pick:"الدولة",h_fields:"الذكاء الاصطناعي خارج علوم الحاسب",l_fields:"الذكاء الاصطناعي التطبيقي: ورقة خارج مجالات الذكاء الاصطناعي الأساسية يذكر عنوانها أو ملخصها أو كلماتها المفتاحية أسلوبًا من أساليبه (تعلم الآلة، التعلم العميق، الشبكات العصبية، النماذج اللغوية الكبيرة ونحوها).",
+h_core_vs_applied:"أوراق الذكاء الاصطناعي الأساسي والتطبيقي سنويًا",src_fields:"المصدر: بحث OpenAlex في العناوين والملخصات والكلمات المفتاحية.",
+h_topics:"فيمَ تتخصص الدولة",l_topics:"أبرز موضوعات الذكاء الاصطناعي الأساسي. مؤشر التخصص يقارن حصة الموضوع من أوراق الدولة بحصته عالميًا: ما فوق 1 يعني تركيزًا أكبر من المعدل العالمي.",src_topics:"المصدر: موضوعات OpenAlex، وأسماؤها بالإنجليزية كما ترد فيه.",
+h_eco:"منظومة البحث",h_inst:"أبرز المؤسسات",h_partners:"الدول الشريكة",l_partners:"نسبة أوراق الدولة في الذكاء الاصطناعي الأساسي المشتركة مع كل دولة.",h_funders:"الجهات المموّلة المذكورة",
+h_venues:"تحقق إضافي لدول الخليج: Semantic Scholar وCrossref",l_venues:"تُطابَق كل ورقة خليجية في الذكاء الاصطناعي الأساسي مع Semantic Scholar لمعرفة مكان نشرها واستشهاداتها، ومع Crossref لبيانات التمويل التي يودعها الناشرون.",h_topvenue_cmp:"أوراق في المؤتمرات الكبرى للذكاء الاصطناعي",
+h_global:"الموجة العالمية: مسودات الذكاء الاصطناعي على arXiv",l_global:"عدد الإرسالات السنوية في فئات arXiv الرئيسة للذكاء الاصطناعي، ونسبة أوراق كل دولة المنشورة أيضًا على arXiv.",h_arxiv_share:"أوراق الذكاء الاصطناعي الأساسي المنشورة أيضًا على arXiv",
+src_global:"المصادر: واجهة arXiv لإجمالي الفئات (الورقة المدرجة في أكثر من فئة تُحسب في كلٍّ منها)، وOpenAlex لنسبة أوراق كل دولة على arXiv.",
+h_method:"المنهجية والتحفظات",footer:"نموذج أولي. البيانات: OpenAlex (CC0)، Semantic Scholar، Crossref، arXiv."}};
+const S={en:{
+papers:"Papers",permil:"Per million people",share:"Share of national research",index:"Index (2015 = 100)",
+headline:(n,x)=>`Saudi AI research grew ${x}× in a decade`,bigsub:y=>`core AI papers with a Saudi-based author in ${y}`,
+s_share:"of all Saudi research is core AI",s_gcc:"rank in the GCC by volume",s_top10:"in the world's top 10% most cited",s_intl:"co-authored with another country",s_permil:"papers per million people",
+sa:"Saudi Arabia",gcc:"Other GCC",intl:"Benchmark countries (US, China, UK, Korea, Singapore, Egypt)",world:"World (all countries together)",
+c_country:"Country",c_core:"Core AI papers",c_permil:"Per million people",c_share:"AI share of output",c_growth:"Growth since 2015",c_top10:"Top 10% cited",c_intl:"International co-authorship",c_comp:"With industry co-author",c_arxiv:"Also on arXiv",c_ret:"Retracted per 10k",
+compareLede:(y,w,c)=>`Papers in ${y}; percentages over ${w}; top-10% citation share over ${c}, since newer papers have not had time to be cited.`,
+core:"Core AI",applied:"Applied AI",fieldsTitle:(r)=>`Applied AI by field, ${r}`,rca:"specialisation",
+inst_gcc_only:"Institution list is computed for GCC countries only.",ecoSrc:r=>`Source: OpenAlex, ${r}. Funders are as acknowledged in papers and include universities' internal grants.`,
+v_papers:n=>`papers found in Semantic Scholar, of ${n} core-AI papers`,v_top:"at top AI venues",v_fwci:"mean field-weighted citation impact (OpenAlex)",v_cites:"median citations (Semantic Scholar)",v_infl:"have an influential citation (Semantic Scholar)",v_cr:"of DOI papers carry Crossref funder data",
+venueListTitle:c=>`Top venues for ${c}`,crTitle:c=>`Funders in Crossref records, ${c}`,
+venueSrc:(r)=>`Sources: OpenAlex paper lists, ${r}; Semantic Scholar venues and citations; Crossref funder records. Top venues: NeurIPS, ICML, ICLR, AAAI, IJCAI, ACL, EMNLP, NAACL, CVPR, ICCV, ECCV, KDD.`,
+gccOnly:"Venue and Crossref matching covers GCC countries only in this prototype.",pending:"Semantic Scholar and Crossref matching has not run yet for this snapshot. It runs at the next data refresh.",
+r_world:"vs the world",r_avg:"vs the average of the other 11 countries",lv_core:"Core AI topics",lv_applied:"Applied AI topics (all fields)",
+ovlShared:n=>`Shared with the reference (${n})`,ovlLocal:n=>`Only on this country's top 20 (${n})`,ovlMissing:n=>`On the reference's top 20, missing here (${n})`,
+i_above:"cited above the world median (2020–2022)",i_unc:"never cited (2020–2022)",i_c100:"cited 100+ times (2020–2022)",i_top1:"in the world's top 1% most cited (2020–2024)",i_tv:"at top AI conferences (2015–2026)",i_conf:"conference papers (2022–2025)",i_oa:"open access (2022–2025)",
+cb:["Never cited","1–4","5–19","20–99","100+"],tvListTitle:c=>`Top conferences: ${c}`,srcTitle:c=>`Main outlets: ${c}, 2022–2025`,pubTitle:c=>`Publishers: ${c}, 2022–2025`,c_tv:"At top AI conferences",c_unc:"Never cited",
+alignLede:(a,b,g)=>`Topic momentum compares each topic's share of world core-AI papers in ${a} with ${b}. A topic is rising if its share grew by at least ${g}% and it had at least 3,000 papers in the recent window.`,
+a_sim:y=>`similarity to the world's topic mix, ${y}`,a_sim0:y=>`similarity in ${y}`,a_mom:"momentum index (world = 100)",a_rise:w=>`of papers in globally rising topics (world: ${w}%)`,
+quadTitle:c=>`Topic map: ${c} against global growth`,q_tr:"Riding the wave",q_br:"Gaps: growing worldwide, weak here",q_tl:"Legacy focus: specialised, fading worldwide",q_bl:"Low priority",
+q_g:"world growth",q_rca:"specialisation",q_n:"papers",risingTitle:c=>`Fastest-growing topics worldwide: ${c} against the world`,
+alignSrc:"Source: OpenAlex topic classification of core-AI papers (96 topics). OpenAlex files most large-language-model work under the topics Topic Modeling and Natural Language Processing Techniques.",
+frac:"Fractional papers",c_frac:"Fractional papers",c_fracr:"Fractional ÷ full",c_first:"First author in country",c_dep:"Count only via authors also abroad",
+i_flag:"of core-AI papers in high-retraction venues (2015–2026)",i_ret:"retracted per 10,000 core-AI papers",i_tort:"papers with tortured phrases in title or abstract (any field, lower bound)",i_dep:"count only through authors also abroad",i_first:"first author in the country",i_prol:"authors with 25+ core-AI papers in one year (peak year)",
+flagVenueTitle:c=>`High-retraction venues where ${c} publishes most`,vrate:"venue retraction rate",
+intSrc:(w,n)=>`Sources: OpenAlex retraction flags (from Retraction Watch) and authorships. High-retraction venue: ≥10 retracted core-AI papers and a retraction rate of at least 1%, against a world core-AI rate of ${w}%; ${n} venues qualify. Tortured phrases: Cabanac, Labbé and Magazinov (2021) list, searched in titles and abstracts only. Authorship measures cover journal and conference papers; country-years still downloading show as –.`,
+snap:d=>`Snapshot taken ${d}.`,prov:"provisional",
+m:[["Core AI","OpenAlex primary topic in subfield 1702 (Artificial Intelligence) or 1707 (Computer Vision & Pattern Recognition). Types: journal article, conference paper, book chapter. Preprints and Zenodo uploads are excluded; arXiv activity is measured separately."],
+["Applied AI","Papers outside those subfields whose title, abstract or keywords contain an AI term such as machine learning, deep learning, neural network, LLM or reinforcement learning."],
+["Country","A paper counts for a country if any author lists an institution there (full counting)."],
+["Citation impact","Top 10%: OpenAlex's normalised citation percentile by field and year. FWCI: field-weighted citation impact, where 1 is the world average."],
+["Topic alignment","Similarity: cosine of topic-share vectors (country vs world) per year. Momentum: the country's papers weighted by each topic's global growth in share (2019–2021 to the latest three full years), scaled so the world = 100. Rising topics: share up at least 40% with at least 3,000 recent papers."],
+["Top-20 overlap","Jaccard index of top-20 topic lists: |shared| ÷ |union|. References: the world (all papers, so dominated by the largest producers) and the average of the other 11 countries (each country's topic shares weighted equally). Core AI: 96 topics, latest three full years. Applied AI: topics of AI-method papers in all fields, 2022–2025."],
+["Fractional counting","Each paper counts 1 in total, split equally among its authors with a known country; an author with institutions in several countries splits that share equally among them."],
+["Paper-mill screen","Country-level warning signs: papers in venues with high AI retraction rates, retractions, tortured phrases, papers that count only through authors also affiliated abroad, and (GCC) hyper-prolific authors. No individuals are named."],
+["Industry","At least one author affiliated with an institution OpenAlex types as a company, in any country."],
+["Sources","OpenAlex: counts, topics, institutions, funders, partners. Semantic Scholar: venues and citations for GCC papers. Crossref: funder deposits for GCC papers. arXiv: global category totals."]],
+caveat:"Read the numbers with care. Full counting rewards secondary affiliations, which are common among highly cited researchers with Saudi appointments, so volume and citation figures for Saudi Arabia can be inflated. Topic labels and affiliations in OpenAlex contain errors, and 2026 data is incomplete. The fractional count and the paper-mill screen below help correct for this."},
+ar:{papers:"الأوراق",permil:"لكل مليون نسمة",share:"نسبةً إلى إنتاج الدولة البحثي",index:"مؤشر (2015 = 100)",
+headline:(n,x)=>`نمت أبحاث الذكاء الاصطناعي في السعودية ${x} أضعاف في عقد`,bigsub:y=>`ورقة في الذكاء الاصطناعي الأساسي لباحث في السعودية عام ${y}`,
+s_share:"من الإنتاج البحثي السعودي في الذكاء الاصطناعي الأساسي",s_gcc:"الترتيب خليجيًا من حيث العدد",s_top10:"ضمن أعلى 10% استشهادًا عالميًا",s_intl:"بالتأليف المشترك مع دولة أخرى",s_permil:"ورقة لكل مليون نسمة",
+sa:"السعودية",gcc:"بقية دول الخليج",intl:"دول المقارنة (أمريكا، الصين، بريطانيا، كوريا، سنغافورة، مصر)",world:"العالم (الدول كلها مجتمعة)",
+c_country:"الدولة",c_core:"أوراق الذكاء الاصطناعي الأساسي",c_permil:"لكل مليون نسمة",c_share:"حصة الذكاء الاصطناعي من الإنتاج",c_growth:"النمو منذ 2015",c_top10:"ضمن أعلى 10% استشهادًا",c_intl:"تأليف دولي مشترك",c_comp:"بمشاركة جهة صناعية",c_arxiv:"منشورة على arXiv",c_ret:"المسحوبة لكل 10 آلاف",
+compareLede:(y,w,c)=>`الأوراق في ${y}؛ النسب عن ${w}؛ نسبة أعلى 10% استشهادًا عن ${c} لأن الأوراق الأحدث لم يتسع الوقت للاستشهاد بها.`,
+core:"الذكاء الاصطناعي الأساسي",applied:"الذكاء الاصطناعي التطبيقي",fieldsTitle:r=>`الذكاء الاصطناعي التطبيقي حسب المجال، ${r}`,rca:"التخصص",
+inst_gcc_only:"قائمة المؤسسات محسوبة لدول الخليج فقط.",ecoSrc:r=>`المصدر: OpenAlex، ${r}. الجهات المموّلة كما ذُكرت في الأوراق، وتشمل المنح الداخلية للجامعات.`,
+v_papers:n=>`ورقة وُجدت في Semantic Scholar من أصل ${n} ورقة`,v_top:"في المؤتمرات الكبرى",v_fwci:"متوسط أثر الاستشهاد الموزون بالمجال (OpenAlex)",v_cites:"وسيط الاستشهادات (Semantic Scholar)",v_infl:"لها استشهاد مؤثر (Semantic Scholar)",v_cr:"من أوراق DOI تحمل بيانات تمويل في Crossref",
+venueListTitle:c=>`أبرز المؤتمرات: ${c}`,crTitle:c=>`الجهات المموّلة في سجلات Crossref: ${c}`,
+venueSrc:r=>`المصادر: قوائم أوراق OpenAlex، ${r}؛ Semantic Scholar للمؤتمرات والاستشهادات؛ Crossref لبيانات التمويل. المؤتمرات الكبرى: NeurIPS وICML وICLR وAAAI وIJCAI وACL وEMNLP وNAACL وCVPR وICCV وECCV وKDD.`,
+gccOnly:"مطابقة المؤتمرات وCrossref تشمل دول الخليج فقط في هذا النموذج.",pending:"لم تُنفَّذ مطابقة Semantic Scholar وCrossref بعد لهذه اللقطة، وستُنفَّذ في التحديث القادم للبيانات.",
+r_world:"مقابل العالم",r_avg:"مقابل متوسط الدول الإحدى عشرة الأخرى",lv_core:"موضوعات الذكاء الاصطناعي الأساسي",lv_applied:"موضوعات الذكاء الاصطناعي التطبيقي (كل المجالات)",
+ovlShared:n=>`مشتركة مع المرجع (${n})`,ovlLocal:n=>`تنفرد بها الدولة في أعلى 20 (${n})`,ovlMissing:n=>`في أعلى 20 عند المرجع وغائبة هنا (${n})`,
+i_above:"استشهاداتها فوق الوسيط العالمي (2020–2022)",i_unc:"لم يُستشهد بها قط (2020–2022)",i_c100:"استُشهد بها 100 مرة فأكثر (2020–2022)",i_top1:"ضمن أعلى 1% استشهادًا عالميًا (2020–2024)",i_tv:"في المؤتمرات الكبرى (2015–2026)",i_conf:"أوراق مؤتمرات (2022–2025)",i_oa:"متاحة بالوصول المفتوح (2022–2025)",
+cb:["لم يُستشهد بها","1–4","5–19","20–99","100+"],tvListTitle:c=>`المؤتمرات الكبرى: ${c}`,srcTitle:c=>`أبرز أوعية النشر: ${c}، 2022–2025`,pubTitle:c=>`الناشرون: ${c}، 2022–2025`,c_tv:"في المؤتمرات الكبرى",c_unc:"لم يُستشهد بها",
+alignLede:(a,b,g)=>`يقارن زخم الموضوع حصته من أوراق الذكاء الاصطناعي الأساسي عالميًا في ${a} بحصته في ${b}. الموضوع صاعد إذا زادت حصته ${g}% على الأقل وبلغت أوراقه 3,000 على الأقل في الفترة الأحدث.`,
+a_sim:y=>`التشابه مع مزيج الموضوعات العالمي، ${y}`,a_sim0:y=>`التشابه في ${y}`,a_mom:"مؤشر الزخم (العالم = 100)",a_rise:w=>`من الأوراق في موضوعات صاعدة عالميًا (العالم: ${w}%)`,
+quadTitle:c=>`خريطة الموضوعات: ${c} مقابل النمو العالمي`,q_tr:"مواكبة الموجة",q_br:"فجوات: نامية عالميًا وضعيفة هنا",q_tl:"تركيز موروث: تخصص في موضوعات تتراجع عالميًا",q_bl:"أولوية منخفضة",
+q_g:"النمو العالمي",q_rca:"التخصص",q_n:"الأوراق",risingTitle:c=>`أسرع الموضوعات نموًا عالميًا: ${c} مقابل العالم`,
+alignSrc:"المصدر: تصنيف OpenAlex لموضوعات أوراق الذكاء الاصطناعي الأساسي (96 موضوعًا). يُدرج OpenAlex معظم أبحاث النماذج اللغوية الكبيرة ضمن موضوعَي Topic Modeling وNatural Language Processing Techniques.",
+frac:"العدّ الجزئي",c_frac:"العدّ الجزئي",c_fracr:"الجزئي ÷ الكامل",c_first:"المؤلف الأول في الدولة",c_dep:"تُحسب فقط عبر مؤلفين في الخارج أيضًا",
+i_flag:"من أوراق الذكاء الاصطناعي الأساسي في أوعية ذات معدل سحب مرتفع (2015–2026)",i_ret:"ورقة مسحوبة لكل 10 آلاف",i_tort:"أوراق بعبارات محرّفة في العنوان أو الملخص (كل المجالات، حدّ أدنى)",i_dep:"تُحسب فقط عبر مؤلفين في الخارج أيضًا",i_first:"المؤلف الأول في الدولة",i_prol:"مؤلفون لهم 25 ورقة فأكثر في سنة واحدة (سنة الذروة)",
+flagVenueTitle:c=>`أوعية النشر ذات معدل السحب المرتفع الأكثر نشرًا لـ${c}`,vrate:"معدل السحب في الوعاء",
+intSrc:(w,n)=>`المصادر: مؤشرات السحب في OpenAlex (من Retraction Watch) وبيانات التأليف. وعاء ذو معدل سحب مرتفع: 10 أوراق مسحوبة فأكثر في الذكاء الاصطناعي الأساسي ومعدل سحب 1% فأكثر، مقابل معدل عالمي ${w}%؛ وينطبق ذلك على ${n} وعاءً. العبارات المحرّفة: قائمة Cabanac وLabbé وMagazinov (2021)، بحثًا في العناوين والملخصات فقط. مقاييس التأليف تشمل أوراق المجلات والمؤتمرات؛ وما زال تنزيلها جاريًا للسنوات المعروضة بـ –.`,
+snap:d=>`لقطة البيانات بتاريخ ${d}.`,prov:"أولي",
+m:[["الذكاء الاصطناعي الأساسي","موضوع الورقة الرئيس في OpenAlex ضمن المجال 1702 (الذكاء الاصطناعي) أو 1707 (الرؤية الحاسوبية والتعرف على الأنماط). الأنواع: مقالات المجلات وأوراق المؤتمرات وفصول الكتب. تُستبعد المسودات ورفوعات Zenodo، ويُقاس نشاط arXiv على حدة."],
+["الذكاء الاصطناعي التطبيقي","أوراق خارج هذين المجالين يذكر عنوانها أو ملخصها أو كلماتها المفتاحية مصطلحًا مثل تعلم الآلة أو التعلم العميق أو الشبكات العصبية أو النماذج اللغوية الكبيرة أو التعلم المعزز."],
+["الدولة","تُحسب الورقة لدولة إذا ذكر أيّ مؤلف مؤسسةً فيها (العدّ الكامل)."],
+["أثر الاستشهاد","أعلى 10%: المئين المعياري للاستشهادات في OpenAlex حسب المجال والسنة. FWCI: أثر الاستشهاد الموزون بالمجال، و1 يساوي المتوسط العالمي."],
+["توافق الموضوعات","التشابه: جيب التمام بين متجهَي حصص الموضوعات (الدولة مقابل العالم) لكل سنة. الزخم: أوراق الدولة موزونةً بنمو حصة كل موضوع عالميًا (من 2019–2021 إلى آخر ثلاث سنوات مكتملة)، ومعايَرًا بحيث يساوي العالم 100. الموضوعات الصاعدة: زادت حصتها 40% على الأقل وبلغت أوراقها الحديثة 3,000 على الأقل."],
+["تداخل أعلى 20 موضوعًا","مؤشر جاكارد بين قائمتَي أعلى 20 موضوعًا: المشترك ÷ الاتحاد. المرجعان: العالم (كل الأوراق، فتغلب عليه الدول الأكثر إنتاجًا) ومتوسط الدول الإحدى عشرة الأخرى (لحصص موضوعات كل دولة وزن متساوٍ). الأساسي: 96 موضوعًا في آخر ثلاث سنوات مكتملة. التطبيقي: موضوعات أوراق أساليب الذكاء الاصطناعي في كل المجالات، 2022–2025."],
+["العدّ الجزئي","تُحسب كل ورقة واحدًا إجمالًا، يُقسَم بالتساوي على مؤلفيها معروفي الدولة؛ ومن له مؤسسات في عدة دول يُقسَم نصيبه بينها بالتساوي."],
+["فحص مصانع الأوراق","مؤشرات تحذيرية على مستوى الدولة: الأوراق في أوعية ذات معدل سحب مرتفع، والأوراق المسحوبة، والعبارات المحرّفة، والأوراق التي تُحسب فقط عبر مؤلفين منتسبين للخارج أيضًا، والمؤلفون شديدو الإنتاج (في الخليج). لا تُذكر أسماء أفراد."],
+["الصناعة","مؤلف واحد على الأقل منتسب إلى مؤسسة يصنفها OpenAlex شركةً، في أي دولة."],
+["المصادر","OpenAlex: الأعداد والموضوعات والمؤسسات والممولون والشركاء. Semantic Scholar: المؤتمرات والاستشهادات لأوراق الخليج. Crossref: بيانات التمويل لأوراق الخليج. arXiv: إجمالي الفئات عالميًا."]],
+caveat:"اقرأ الأرقام بحذر. العدّ الكامل يكافئ الانتسابات الثانوية الشائعة بين الباحثين الأعلى استشهادًا ذوي التعيينات في السعودية، فقد تتضخم أرقام العدد والاستشهاد للسعودية. وفي تصنيف الموضوعات والانتسابات في OpenAlex أخطاء، وبيانات 2026 غير مكتملة. ويساعد العدّ الجزئي وفحص مصانع الأوراق على تصحيح ذلك."}};
+const FIELD_AR={"Engineering":"الهندسة","Computer Science":"علوم الحاسب","Medicine":"الطب","Social Sciences":"العلوم الاجتماعية","Environmental Science":"علوم البيئة","Health Professions":"المهن الصحية","Energy":"الطاقة","Agricultural and Biological Sciences":"العلوم الزراعية والبيولوجية","Chemical Engineering":"الهندسة الكيميائية","Decision Sciences":"علوم القرار","Materials Science":"علم المواد","Business, Management and Accounting":"الأعمال والإدارة والمحاسبة","Earth and Planetary Sciences":"علوم الأرض والكواكب","Mathematics":"الرياضيات","Physics and Astronomy":"الفيزياء والفلك","Biochemistry, Genetics and Molecular Biology":"الكيمياء الحيوية والوراثة","Neuroscience":"علم الأعصاب","Psychology":"علم النفس","Economics, Econometrics and Finance":"الاقتصاد والمالية","Arts and Humanities":"الآداب والعلوم الإنسانية","Chemistry":"الكيمياء","Pharmacology, Toxicology and Pharmaceutics":"علم الأدوية","Nursing":"التمريض","Immunology and Microbiology":"المناعة والأحياء الدقيقة","Dentistry":"طب الأسنان","Veterinary":"الطب البيطري"};
+const TYPE_AR={education:"جامعة",company:"شركة",government:"حكومية",facility:"مرفق",healthcare:"صحية",nonprofit:"غير ربحية",funder:"ممول",other:"أخرى",archive:"أرشيف"};
+
+let ovRef="world",ovLvl="applied",D,lang="en",metric="permil",country="SA",sortKey="core",sortDir=-1;
+try{lang=localStorage.getItem("ai-obs-lang")||"en"}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const s=k=>S[lang][k];
+const nf=(v,d=0)=>v==null||!isFinite(v)?"–":new Intl.NumberFormat(lang==="ar"?"ar-SA-u-nu-latn":"en",{maximumFractionDigits:d,minimumFractionDigits:d}).format(v);
+const cname=c=>c==="WORLD"?s("world"):(D.countries[c]?.[lang]||c);
+const yi=y=>D.years.indexOf(y);
+const sum=(a,y0,y1)=>a.slice(yi(y0),yi(y1)+1).reduce((x,y)=>x+y,0);
+const nsum=(a,y0,y1)=>{if(!a)return null;const v=a.slice(yi(y0),yi(y1)+1);return v.some(x=>x==null)?null:v.reduce((x,y)=>x+y,0)};
+const col=c=>c==="SA"?"var(--sa)":c==="WORLD"?"var(--world)":D.countries[c].group==="gcc"?"var(--gcc)":"var(--intl)";
+
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-t]").forEach(e=>{const k=e.dataset.t;if(!e.dataset.en)e.dataset.en=e.textContent;e.textContent=lang==="ar"?(T.ar[k]||e.dataset.en):e.dataset.en});
+  $("lang").textContent=lang==="ar"?"English":"العربية";
+}
+
+/* ---------- line chart ---------- */
+function lineChart(host,years,series,fmt,provLast){
+  host.innerHTML='<svg role="img"></svg><div class="tip"></div>';
+  const svg=host.querySelector("svg"),tip=host.querySelector(".tip");
+  const draw=()=>{
+    const W=host.clientWidth||600,H=Math.max(240,Math.min(380,W*0.58)),m={l:52,r:14,t:12,b:28};
+    const all=series.flatMap(x=>x.vals).filter(v=>v!=null&&isFinite(v));
+    let max=Math.max(...all,0)*1.06||1;
+    const step=Math.pow(10,Math.floor(Math.log10(max))),nice=[1,2,2.5,5,10].map(k=>k*step).find(k=>max/k<=5)||step*10;max=Math.ceil(max/nice)*nice;
+    const x=i=>m.l+(W-m.l-m.r)*i/(years.length-1),y=v=>m.t+(H-m.t-m.b)*(1-v/max);
+    let g="";
+    for(let v=0;v<=max+1e-9;v+=nice)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(fmt(v,true))}</text>`;
+    years.forEach((yr,i)=>{if(i%2===0||i===years.length-1)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${yr}</text>`});
+    if(provLast){const i=years.length-1,x0=(x(i-1)+x(i))/2;g+=`<rect x="${x0}" y="${m.t}" width="${W-x0}" height="${H-m.t-m.b}" fill="var(--line)" opacity=".3"/>`}
+    const ordered=[...series].sort((a,b)=>(a.z||0)-(b.z||0));
+    ordered.forEach(sr=>{let d="";sr.vals.forEach((v,i)=>{if(v==null||!isFinite(v))return;d+=(d?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1)});
+      g+=`<path d="${d}" fill="none" stroke="${sr.color}" stroke-width="${sr.w||2}" stroke-linejoin="round" stroke-linecap="round" ${sr.dash?'stroke-dasharray="5 4"':""} opacity="${sr.op??1}"/>`;
+      if(sr.label){const i=sr.vals.length-1;g+=`<circle cx="${x(i)}" cy="${y(sr.vals[i])}" r="4" fill="${sr.color}" stroke="var(--bg)" stroke-width="2"/>`}});
+    g+=`<line id="xh" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" stroke-width="1" visibility="hidden"/><rect x="${m.l}" y="0" width="${W-m.l-m.r}" height="${H}" fill="transparent" id="hit"/>`;
+    svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("height",H);svg.innerHTML=g;
+    const hit=svg.querySelector("#hit"),xh=svg.querySelector("#xh");
+    const move=ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)*W/r.width;const i=Math.max(0,Math.min(years.length-1,Math.round((px-m.l)/(W-m.l-m.r)*(years.length-1))));
+      xh.setAttribute("x1",x(i));xh.setAttribute("x2",x(i));xh.setAttribute("visibility","visible");
+      const rows=series.filter(sr=>sr.vals[i]!=null&&isFinite(sr.vals[i])).sort((a,b)=>b.vals[i]-a.vals[i]).slice(0,8);
+      tip.innerHTML=`<b>${years[i]}${provLast&&i===years.length-1?" ("+esc(s("prov"))+")":""}</b><br>`+rows.map(sr=>`<span style="color:${sr.color}">●</span> ${esc(sr.name)}: ${esc(fmt(sr.vals[i]))}`).join("<br>");
+      tip.style.display="block";const tx=x(i)*r.width/W;tip.style.left=Math.min(Math.max(0,tx+12),r.width-tip.offsetWidth)+"px";tip.style.top="8px"};
+    hit.addEventListener("pointermove",move);hit.addEventListener("pointerleave",()=>{tip.style.display="none";xh.setAttribute("visibility","hidden")});
+  };
+  if(host._ro)host._ro.disconnect();
+  const ro=new ResizeObserver(draw);ro.observe(host);host._ro=ro;
+}
+const legend=(el,items)=>el.innerHTML=items.map(([c,l,d])=>`<span><i style="background:${c};${d?"height:2px;background:repeating-linear-gradient(90deg,"+c+" 0 5px,transparent 5px 9px)":""}"></i>${esc(l)}</span>`).join("");
+
+/* ---------- bars ---------- */
+function bars(el,rows,fmt=v=>nf(v),max){
+  max=max??Math.max(...rows.map(r=>r.v),1);
+  el.innerHTML=rows.length?rows.map(r=>`<div class="bar"><span class="t" title="${esc(r.l)}">${esc(r.l)}${r.chip||""}</span><span class="v">${esc(fmt(r.v))}</span><div class="track"><div class="fill" style="width:${(100*r.v/max).toFixed(1)}%;${r.c?"background:"+r.c:""}"></div></div></div>`).join(""):`<p class="note">–</p>`;
+}
+
+/* ---------- metrics ---------- */
+const C=()=>Object.keys(D.countries);
+let W0=2021,W1=2025,CT0=2020,CT1=2024;
+function metrics(c){
+  const e=D.entities[c],L=D.last_full,i=yi(L);
+  const coreW=sum(e.core,W0,W1),coreCT=sum(e.core,CT0,CT1);
+  return{c,core:e.core[i],permil:c==="WORLD"?null:e.core[i]/D.countries[c].pop,share:100*e.core[i]/e.total[i],
+    growth:e.core[yi(2015)]?e.core[i]/e.core[yi(2015)]:null,top10:100*sum(e.core_top10,CT0,CT1)/coreCT,
+    intl:c==="WORLD"?null:100*sum(e.core_intl,W0,W1)/coreW,comp:100*sum(e.core_company,W0,W1)/coreW,
+    arxiv:100*sum(e.core_arxiv,W0,W1)/coreW,ret:1e4*e.core_retracted.reduce((a,b)=>a+b,0)/e.core.reduce((a,b)=>a+b,0),
+    frac:e.a_frac?.[i]??null,fracr:e.a_frac?.[i]!=null?100*e.a_frac[i]/e.a_full[i]:null,
+    first:nsum(e.a_first,W0,W1)!=null?100*nsum(e.a_first,W0,W1)/nsum(e.a_full,W0,W1):null,
+    dep:nsum(e.a_dependent,W0,W1)!=null?100*nsum(e.a_dependent,W0,W1)/nsum(e.a_full,W0,W1):null,
+    flag:100*e.flagged.reduce((a,b)=>a+b,0)/e.core.reduce((a,b)=>a+b,0),tort:e.tortured.reduce((a,b)=>a+b,0),
+    above:e.buckets?100*sum(e.above_median,2020,2022)/e.buckets.all:null,unc:e.buckets?100*e.buckets.c0/e.buckets.all:null,c100:e.buckets?100*e.buckets.c100/e.buckets.all:null,
+    top1:100*sum(e.top1,CT0,CT1)/coreCT,tv:100*e.topvenue.reduce((a,b)=>a+b,0)/e.core.reduce((a,b)=>a+b,0),
+    conf:e.types?100*(e.types["conference-paper"]||0)/Object.values(e.types).reduce((a,b)=>a+b,0):null,
+    oa:e.oa?100*(1-(e.oa.closed||0)/Object.values(e.oa).reduce((a,b)=>a+b,0)):null,
+    prol:e.a_prolific25?Math.max(...e.a_prolific25.filter(v=>v!=null),0):null};
+}
+
+function hero(){
+  const m=metrics("SA"),gcc=C().filter(c=>D.countries[c].group==="gcc").map(metrics).sort((a,b)=>b.core-a.core);
+  $("headline").textContent=s("headline")(m.core,nf(m.growth,1));
+  $("bigN").innerHTML=`${esc(nf(m.core))}<small>${esc(s("bigsub")(D.last_full))}</small>`;
+  const st=[[nf(m.share,1)+"%",s("s_share")],["#"+(gcc.findIndex(x=>x.c==="SA")+1),s("s_gcc")],[nf(m.permil,0),s("s_permil")],[nf(m.top10,1)+"%",s("s_top10")+` (${CT0}–${CT1})`],[nf(m.intl,0)+"%",s("s_intl")+` (${W0}–${W1})`]];
+  $("strips").innerHTML=st.map(([b,t])=>`<div class="strip"><span>${esc(t)}</span><b>${esc(b)}</b></div>`).join("");
+}
+
+function growth(){
+  const ms=["permil","share","index","papers","frac"];
+  $("metricSeg").innerHTML=ms.map(k=>`<button type="button" aria-pressed="${k===metric}" data-m="${k}">${esc(s(k))}</button>`).join("");
+  const val=(c)=>{const e=D.entities[c];if(metric==="frac")return e.a_frac||e.core.map(()=>null);return e.core.map((v,i)=>metric==="papers"?v:metric==="permil"?(c==="WORLD"?null:v/D.countries[c].pop):metric==="share"?100*v/e.total[i]:100*v/e.core[0])};
+  const list=[...C(),...(metric==="share"||metric==="index"?["WORLD"]:[])];
+  const ser=list.map(c=>({name:cname(c),vals:val(c),color:col(c),w:c==="SA"?3.5:c==="WORLD"?2:1.6,z:c==="SA"?3:c==="WORLD"?2:D.countries[c]?.group==="gcc"?1:0,dash:c==="WORLD",label:c==="SA",op:c==="SA"||c==="WORLD"?1:.85}));
+    const fmt=(v,ax)=>metric==="share"?nf(v,ax?0:1)+"%":metric==="permil"?nf(v,ax?0:1):nf(v);
+  lineChart($("growthChart"),D.years,ser,fmt,true);
+  legend($("growthLegend"),[["var(--sa)",s("sa")],["var(--gcc)",s("gcc")],["var(--intl)",s("intl")],...(list.includes("WORLD")?[["var(--world)",s("world"),1]]:[])]);
+}
+
+function compare(){
+  const cols=[["c_country",null],["c_core","core",0],["c_permil","permil",0],["c_share","share",1,"%"],["c_growth","growth",1,"×"],["c_top10","top10",1,"%"],["c_intl","intl",0,"%"],["c_comp","comp",1,"%"],["c_frac","frac",0],["c_fracr","fracr",0,"%"],["c_first","first",0,"%"],["c_dep","dep",1,"%"],["c_tv","tv",1,"%"],["c_unc","unc",1,"%"],["c_arxiv","arxiv",0,"%"],["c_ret","ret",1]];
+  const rows=[...C(),"WORLD"].map(metrics);
+  const body=rows.filter(r=>r.c!=="WORLD").sort((a,b)=>sortDir*(((a[sortKey]??-1))-((b[sortKey]??-1))));
+  body.push(rows.find(r=>r.c==="WORLD"));
+  $("compareLede").textContent=s("compareLede")(D.last_full,`${W0}–${W1}`,`${CT0}–${CT1}`);
+  $("cmp").innerHTML=`<thead><tr>${cols.map(([k,f])=>`<th scope="col">${f?`<button type="button" data-sort="${f}">${esc(s(k))}${sortKey===f?(sortDir<0?" ↓":" ↑"):""}</button>`:esc(s(k))}</th>`).join("")}</tr></thead><tbody>`+
+    body.map(r=>`<tr class="${r.c==="SA"?"sa":r.c==="WORLD"?"world":""}"><td><span class="g" style="background:${col(r.c)}"></span>${esc(cname(r.c))}</td>${cols.slice(1).map(([k,f,d,u])=>`<td>${r[f]==null?"–":esc(nf(r[f],d)+(u||""))}</td>`).join("")}</tr>`).join("")+"</tbody>";
+}
+
+function countryViews(){
+  const e=D.entities[country],cn=cname(country),r=`${D.recent[0]}–${D.recent[1]}`;
+  lineChart($("appliedChart"),D.years,[{name:s("core"),vals:e.core,color:"var(--sa)",w:2.5,label:1},{name:s("applied"),vals:e.applied,color:"var(--gcc)",w:2.5,label:1}],(v)=>nf(v),true);
+  legend($("appliedLegend"),[["var(--sa)",s("core")],["var(--gcc)",s("applied")]]);
+  $("fieldsTitle").textContent=s("fieldsTitle")(r);
+  const ft=e.fields.reduce((a,b)=>a+b.n,0)||1;
+  bars($("fieldBars"),e.fields.slice(0,12).map(f=>({l:lang==="ar"?(FIELD_AR[f.name]||f.name):f.name,v:100*f.n/ft})),v=>nf(v,1)+"%");
+  bars($("topicBars"),e.topics.slice(0,15).map(t=>({l:t.name,v:t.n,chip:t.rca!=null?`<span class="chip ${t.rca>=1.5?"hi":""}">${esc(s("rca"))} ${esc(nf(t.rca,1))}</span>`:""})));
+  if(e.institutions)bars($("instBars"),e.institutions.slice(0,12).map(i=>({l:i.name+(i.type==="education"?"":" · "+(lang==="ar"?(TYPE_AR[i.type]||i.type):i.type)),v:i.n,c:i.type==="company"?"var(--gcc)":""})));
+  else $("instBars").innerHTML=`<p class="note">${esc(s("inst_gcc_only"))}</p>`;
+  bars($("partnerBars"),e.partners.slice(0,12).map(p=>({l:D.countries[p.cc]?.[lang]||p.name,v:p.pct})),v=>nf(v,1)+"%",100);
+  bars($("funderBars"),e.funders.slice(0,12).map(f=>({l:f.name,v:f.n})));
+  $("ecoSrc").textContent=s("ecoSrc")(r);
+  alignment();
+  impact();
+  integrity();
+  venues();
+}
+
+function impact(){
+  const m=metrics(country),cn=cname(country),e=D.entities[country];
+  const k=[[nf(m.above,0)+"%",s("i_above")],[nf(m.unc,1)+"%",s("i_unc")],[nf(m.c100,1)+"%",s("i_c100")],[nf(m.top10,1)+"%",s("s_top10")+` (${CT0}–${CT1})`],[nf(m.top1,1)+"%",s("i_top1")],[nf(m.tv,1)+"%",s("i_tv")],[nf(m.conf,0)+"%",s("i_conf")],[nf(m.oa,0)+"%",s("i_oa")]];
+  $("impKpis").innerHTML=`<div class="kpi" style="grid-column:1/-1"><b>${esc(cn)}</b></div>`+k.map(([b,t])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
+  const ramp=["#b6d5f8","#84b9f3","#519ced","#2370cd","#0f4a96"],keys=["c0","c1_4","c5_19","c20_99","c100"];
+  legend($("cdistLegend"),keys.map((x,i)=>[ramp[i],s("cb")[i]]));
+  const order=[country,...C().filter(c=>c!==country),"WORLD"];
+  $("cdist").innerHTML=order.map(c=>{const b=D.entities[c].buckets;if(!b)return"";
+    const seg=keys.map((x,i)=>{const v=100*b[x]/b.all;return `<div title="${esc(s("cb")[i])}: ${esc(nf(v,1))}%" style="width:${v.toFixed(2)}%;background:${ramp[i]};height:100%"></div>`}).join("");
+    return `<div class="bar"><span class="t" style="${c===country?"font-weight:600":""}">${esc(cname(c))}</span><span class="v">${esc(s("cb")[0])} ${esc(nf(100*b.c0/b.all,1))}% · 100+ ${esc(nf(100*b.c100/b.all,1))}%</span><div class="track" style="height:14px;display:flex;gap:2px;background:none">${seg}</div></div>`}).join("");
+  const rows=[...C(),"WORLD"].map(metrics);
+  bars($("tvBars"),rows.map(r=>({l:cname(r.c),v:r.tv,c:col(r.c)})).sort((a,b)=>b.v-a.v),v=>nf(v,1)+"%");
+  bars($("aboveBars"),rows.map(r=>({l:cname(r.c),v:r.above,c:col(r.c)})).sort((a,b)=>b.v-a.v),v=>nf(v,0)+"%",100);
+  $("tvListTitle").textContent=s("tvListTitle")(cn);bars($("tvList"),e.topvenues.map(v=>({l:v.name,v:v.n})));
+  $("srcTitle").textContent=s("srcTitle")(cn);bars($("srcList"),(e.sources||[]).map(v=>({l:v.name,v:v.n})));
+  $("pubTitle").textContent=s("pubTitle")(cn);bars($("pubList"),(e.publishers||[]).map(v=>({l:v.name,v:v.n})));
+}
+
+function overlap(){
+  const O=D.alignment.overlap,cn=cname(country);
+  $("ovlRef").innerHTML=["world","avg"].map(k=>`<button type="button" aria-pressed="${k===ovRef}" data-ovref="${k}">${esc(s("r_"+k))}</button>`).join("");
+  $("ovlLvl").innerHTML=["applied","core"].map(k=>`<button type="button" aria-pressed="${k===ovLvl}" data-ovlvl="${k}">${esc(s("lv_"+k))}</button>`).join("");
+  const cc="var(--sa)",ac="var(--gcc)";
+  legend($("ovlLegend"),[[cc,s("lv_core")],[ac,s("lv_applied")]]);
+  const rows=C().map(c=>({c,core:O.countries[c].core[ovRef].j,app:O.countries[c].applied[ovRef].j})).sort((a,b)=>b.core-a.core);
+  $("ovlBars").innerHTML=rows.map(r=>`<div class="bar"><span class="t" style="${r.c===country?"font-weight:600":""}">${esc(cname(r.c))}</span><span class="v">${esc(nf(r.core,2))} · ${esc(nf(r.app,2))}</span><div class="track"><div class="fill" style="width:${100*r.core}%;background:${cc}"></div></div><div class="track"><div class="fill" style="width:${100*r.app}%;background:${ac}"></div></div></div>`).join("");
+  const key=ovRef==="world"?"wj_world_year":"wj_avg_year";
+  lineChart($("ovlChart"),D.years,C().map(c=>({name:cname(c),vals:O.countries[c][key],color:col(c),w:c===country?3.5:1.4,z:c===country?3:D.countries[c].group==="gcc"?1:0,label:c===country,op:c===country?1:.55})),(v,ax)=>nf(v,ax?1:2),true);
+  legend($("ovlChartLegend"),[[col(country),cn],...(country!=="SA"?[["var(--sa)",s("sa")]]:[]),["var(--gcc)",s("gcc")],["var(--intl)",s("intl")]]);
+  const x=O.countries[country][ovLvl][ovRef];
+  const list=(el,arr)=>{$(el).innerHTML=arr.length?arr.map(t=>`<div class="bar"><span class="t" title="${esc(t)}" style="white-space:normal">${esc(t)}</span></div>`).join(""):`<p class="note">–</p>`};
+  $("ovlShared").textContent=s("ovlShared")(x.shared.length);list("ovlSharedList",x.shared);
+  $("ovlLocal").textContent=s("ovlLocal")(x.local.length);list("ovlLocalList",x.local);
+  $("ovlMissing").textContent=s("ovlMissing")(x.missing.length);list("ovlMissingList",x.missing);
+}
+
+function alignment(){
+  const A=D.alignment,cn=cname(country),x=A.countries[country],L=D.years.length-2;
+  $("alignLede").textContent=s("alignLede")(`${A.p1[0]}–${A.p1[1]}`,"2019–2021",Math.round((A.rising_g-1)*100));
+  const k=[[nf(x.sim[L],2),s("a_sim")(D.years[L])],[nf(x.sim[0],2),s("a_sim0")(D.years[0])],[nf(x.momentum,0),s("a_mom")],[nf(x.rising_share,1)+"%",s("a_rise")(nf(A.world_rising_share,1))]];
+  $("alignKpis").innerHTML=`<div class="kpi" style="grid-column:1/-1"><b>${esc(cn)}</b></div>`+k.map(([b,t])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
+  lineChart($("simChart"),D.years,C().map(c=>({name:cname(c),vals:A.countries[c].sim,color:col(c),w:c===country?3.5:1.4,z:c===country?3:D.countries[c].group==="gcc"?1:0,label:c===country,op:c===country?1:.6})),(v,ax)=>nf(v,ax?1:2),true);
+  legend($("simLegend"),[[col(country),cn],...(country!=="SA"?[["var(--sa)",s("sa")]]:[]),["var(--gcc)",s("gcc")],["var(--intl)",s("intl")]]);
+  bars($("momBars"),[...C().map(c=>({l:cname(c),v:A.countries[c].momentum,c:col(c)})),{l:s("world"),v:100,c:"var(--world)"}].sort((a,b)=>b.v-a.v),v=>nf(v,0));
+  $("quadTitle").textContent=s("quadTitle")(cn);
+  quad($("quadChart"),x.quad,col(country));
+  $("risingTitle").textContent=s("risingTitle")(cn);
+  legend($("risingLegend"),[[col(country),cn],["var(--intl)",s("world")]]);
+  const rmax=Math.max(...A.rising.map(r=>Math.max(r.world_share,x.rising_topics[r.id]||0)));
+  $("risingBars").innerHTML=A.rising.map(r=>{const v=x.rising_topics[r.id]||0;return `<div class="bar"><span class="t" title="${esc(r.name)}">${esc(r.name)}<span class="chip">×${esc(nf(r.g,1))}</span></span><span class="v">${esc(nf(v,1))}% · ${esc(nf(r.world_share,1))}%</span><div class="track"><div class="fill" style="width:${(100*v/rmax).toFixed(1)}%;background:${col(country)}"></div></div><div class="track"><div class="fill" style="width:${(100*r.world_share/rmax).toFixed(1)}%;background:var(--intl)"></div></div></div>`}).join("");
+  $("alignSrc").textContent=s("alignSrc");
+  overlap();
+}
+
+function quad(host,pts,color){
+  host.innerHTML='<svg role="img"></svg><div class="tip"></div>';
+  const svg=host.querySelector("svg"),tip=host.querySelector(".tip");
+  const draw=()=>{
+    const W=host.clientWidth||600,H=Math.max(300,Math.min(460,W*0.62)),m={l:44,r:14,t:14,b:34};
+    const lx=v=>Math.log2(v),gx=pts.map(p=>lx(p.g)),gy=pts.map(p=>lx(Math.max(p.rca,0.05)));
+    const xr=Math.max(1.4,...gx.map(Math.abs))*1.05,yr=Math.max(1,...gy.map(Math.abs))*1.05;
+    const X=v=>m.l+(W-m.l-m.r)*(v+xr)/(2*xr),Y=v=>m.t+(H-m.t-m.b)*(1-(v+yr)/(2*yr));
+    const nmax=Math.max(...pts.map(p=>p.n),1),R=n=>3+11*Math.sqrt(n/nmax);
+    let g=`<line x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" stroke-dasharray="3 3"/><line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
+    const ql=[["q_tr",W-m.r-6,m.t+14,"end"],["q_br",W-m.r-6,H-m.b-8,"end"],["q_tl",m.l+6,m.t+14,"start"],["q_bl",m.l+6,H-m.b-8,"start"]];
+    g+=ql.map(([k,x,y,a])=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="12" font-weight="600" fill="var(--mute)">${esc(s(k))}</text>`).join("");
+    [-1,0,1].forEach(v=>{if(Math.abs(v)<=xr)g+=`<text x="${X(v)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--mute)">×${nf(2**v,1)}</text>`});
+    g+=`<text x="${(m.l+W-m.r)/2}" y="${H-1}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(s("q_g"))} →</text>`;
+    [-1,0,1].forEach(v=>{if(Math.abs(v)<=yr)g+=`<text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${nf(2**v,1)}</text>`});
+    const ord=pts.map((p,i)=>i).sort((a,b)=>pts[b].n-pts[a].n);
+    g+=ord.map(i=>`<circle data-i="${i}" cx="${X(gx[i]).toFixed(1)}" cy="${Y(gy[i]).toFixed(1)}" r="${R(pts[i].n).toFixed(1)}" fill="${color}" fill-opacity=".55" stroke="var(--bg)" stroke-width="2"/>`).join("");
+    svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("height",H);svg.innerHTML=g;
+    svg.querySelectorAll("circle").forEach(c=>{c.addEventListener("pointerenter",()=>{const p=pts[+c.dataset.i],r=svg.getBoundingClientRect();
+      tip.innerHTML=`<b>${esc(p.name)}</b><br>${esc(s("q_g"))}: ×${esc(nf(p.g,2))}<br>${esc(s("q_rca"))}: ${esc(nf(p.rca,2))}<br>${esc(s("q_n"))}: ${esc(nf(p.n))}`;
+      tip.style.display="block";const cx=+c.getAttribute("cx")*r.width/W,cy=+c.getAttribute("cy")*r.height/H;tip.style.left=Math.min(Math.max(0,cx+12),r.width-tip.offsetWidth)+"px";tip.style.top=Math.max(0,cy-tip.offsetHeight-8)+"px";c.setAttribute("fill-opacity","1")});
+      c.addEventListener("pointerleave",()=>{tip.style.display="none";c.setAttribute("fill-opacity",".55")})});
+  };
+  if(host._ro)host._ro.disconnect();const ro=new ResizeObserver(draw);ro.observe(host);host._ro=ro;
+}
+
+function integrity(){
+  const m=metrics(country),cn=cname(country),gcc=D.countries[country].group==="gcc";
+  const k=[[nf(m.flag,1)+"%",s("i_flag")],[nf(m.ret,1),s("i_ret")],[nf(m.tort),s("i_tort")],[m.dep==null?"–":nf(m.dep,1)+"%",s("i_dep")+` (${W0}–${W1})`],[m.first==null?"–":nf(m.first,0)+"%",s("i_first")+` (${W0}–${W1})`],...(gcc?[[m.prol==null?"–":nf(m.prol),s("i_prol")]]:[])];
+  $("intKpis").innerHTML=`<div class="kpi" style="grid-column:1/-1"><b>${esc(cn)}</b></div>`+k.map(([b,t])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
+  const list=[...C(),"WORLD"];
+  lineChart($("flagChart"),D.years,list.map(c=>{const e=D.entities[c];return{name:cname(c),vals:e.core.map((v,i)=>v?100*e.flagged[i]/v:null),color:col(c),w:c===country?3.5:c==="WORLD"?2:1.4,z:c===country?3:c==="WORLD"?2:0,dash:c==="WORLD",label:c===country,op:c===country||c==="WORLD"?1:.55}}),(v,ax)=>nf(v,ax?0:1)+"%",true);
+  legend($("flagLegend"),[[col(country),cn],...(country!=="SA"?[["var(--sa)",s("sa")]]:[]),["var(--gcc)",s("gcc")],["var(--intl)",s("intl")],["var(--world)",s("world"),1]]);
+  $("flagVenueTitle").textContent=s("flagVenueTitle")(cn);
+  bars($("flagVenues"),D.entities[country].flagged_venues.map(v=>({l:v.name,v:v.n,chip:v.rate!=null?`<span class="chip">${esc(s("vrate"))} ${esc(nf(v.rate,1))}%</span>`:""})));
+  const rows=C().map(metrics);
+  bars($("depBars"),rows.filter(r=>r.dep!=null).sort((a,b)=>b.dep-a.dep).map(r=>({l:cname(r.c),v:r.dep,c:col(r.c)})),v=>nf(v,1)+"%");
+  bars($("fracBars"),rows.filter(r=>r.fracr!=null).sort((a,b)=>a.fracr-b.fracr).map(r=>({l:cname(r.c),v:r.fracr,c:col(r.c)})),v=>nf(v,0)+"%",100);
+  $("intSrc").textContent=s("intSrc")(nf(D.integrity.world_rate,2),D.integrity.n_venues);
+}
+
+function venues(){
+  const gcc=C().filter(c=>D.countries[c].group==="gcc");
+  const vc=gcc.includes(country)?country:"SA",x=D.enrich[vc],r=`${D.enrich_years[0]}–${D.enrich_years[1]}`;
+  if(!x||!x.papers){$("venueKpis").innerHTML=`<div class="kpi" style="grid-column:1/-1"><span>${esc(s("pending"))}</span></div>`;["venueCmp","venueList","crBars"].forEach(i=>$(i).innerHTML="");["venueListTitle","crTitle"].forEach(i=>$(i).textContent="");$("venueSrc").textContent="";return}
+  const k=[[nf(x.s2_matched),s("v_papers")(nf(x.papers))],[nf(x.top_venue_total),s("v_top")],[nf(x.mean_fwci,2),s("v_fwci")],[nf(x.median_s2_cites),s("v_cites")],[nf(x.infl_share,0)+"%",s("v_infl")],[nf(x.crossref_funder_share,0)+"%",s("v_cr")]];
+  $("venueKpis").innerHTML=`<div class="kpi" style="grid-column:1/-1"><b>${esc(cname(vc))}</b><span>${esc(gcc.includes(country)?r:s("gccOnly"))}</span></div>`+k.map(([b,t])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
+  bars($("venueCmp"),gcc.map(c=>({l:cname(c),v:D.enrich[c]?.top_venue_total||0,c:col(c)})).sort((a,b)=>b.v-a.v));
+  $("venueListTitle").textContent=s("venueListTitle")(cname(vc));
+  bars($("venueList"),x.top_venues.map(([l,v])=>({l,v})));
+  $("crTitle").textContent=s("crTitle")(cname(vc));
+  bars($("crBars"),x.crossref_funders.map(([l,v])=>({l,v})));
+  $("venueSrc").textContent=s("venueSrc")(r);
+}
+
+function globalView(){
+  const cats=Object.keys(D.arxiv),cs=["var(--sa)","var(--gcc)","#00b894","#6a4ce2"];
+  lineChart($("arxivChart"),D.years,cats.map((c,i)=>({name:c,vals:D.arxiv[c],color:cs[i],w:2,label:1})),v=>nf(v),true);
+  legend($("arxivLegend"),cats.map((c,i)=>[cs[i],c]));
+  bars($("arxivShare"),[...C(),"WORLD"].map(c=>({l:cname(c),v:metrics(c).arxiv,c:col(c)})).sort((a,b)=>b.v-a.v),v=>nf(v,0)+"%",100);
+}
+
+function method(){
+  $("snap").textContent=s("snap")(D.generated);
+  $("methodList").innerHTML=s("m").map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
+  $("caveat").textContent=s("caveat");
+}
+
+function picker(){
+  $("country").innerHTML=C().map(c=>`<option value="${c}" ${c===country?"selected":""}>${esc(cname(c))}</option>`).join("");
+}
+
+function render(){applyLang();hero();growth();compare();picker();countryViews();globalView();method()}
+
+document.addEventListener("click",ev=>{
+  const m=ev.target.closest("[data-m]");if(m){metric=m.dataset.m;growth();return}
+  const orf=ev.target.closest("[data-ovref]");if(orf){ovRef=orf.dataset.ovref;overlap();return}
+  const olv=ev.target.closest("[data-ovlvl]");if(olv){ovLvl=olv.dataset.ovlvl;overlap();return}
+  const so=ev.target.closest("[data-sort]");if(so){const k=so.dataset.sort;sortDir=sortKey===k?-sortDir:-1;sortKey=k;compare();return}
+});
+$("country").addEventListener("change",e=>{country=e.target.value;countryViews()});
+$("lang").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("ai-obs-lang",lang)}catch(e){}render()});
+addEventListener("claude:export",e=>{if(!D)return;e.detail.setRows("#cmp",[...C(),"WORLD"].map(metrics).map(r=>({Country:cname(r.c),"Core AI papers":r.core,"Per million":r.permil,"AI share %":r.share,"Top 10% %":r.top10,"Intl %":r.intl,"Industry %":r.comp,"arXiv %":r.arxiv,"Retracted /10k":r.ret})))});
+
+applyLang();
+fetch("data.json").then(r=>r.json()).then(d=>{D=d;W1=d.last_full;W0=W1-4;CT1=W1-1;CT0=CT1-4;$("loading").hidden=true;$("app").hidden=false;render()}).catch(err=>{$("loading").textContent="Could not load data.json: "+err.message});
+}
+</script>
+</body>
+</html>
